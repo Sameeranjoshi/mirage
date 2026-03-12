@@ -226,7 +226,9 @@ Explore `tests/runtime_python/` and run the ones relevant to your GPU (Hopper, B
 | `import mirage` fails with `undefined symbol: __nvJitLinkCreate_12_8` or `libnvJitLink.so.12` | Your PyTorch (e.g. 2.8) was built for CUDA 12.8. Load **cuda/12.8.1** and set **`export LD_LIBRARY_PATH=$CUDA_HOME/lib64:$LD_LIBRARY_PATH`** so the system’s `libnvJitLink` is used. Then run `python3 -c 'import mirage'` again. |
 | Other CUDA / lib errors when importing | Run on a GPU node with the same CUDA module; ensure PyTorch is built for that CUDA version (e.g. reinstall with `--index-url https://download.pytorch.org/whl/cu124` for CUDA 12.4). |
 | Submodule / CMake errors | Run `git submodule update --init --recursive` and ensure CMake ≥ 3.24. |
-| Rust build failures | Install Rust (e.g. `curl https://sh.rustup.rs -sSf \| sh`) or use a environment where `cargo` is available. |
+| Rust build failures | Install Rust (e.g. `curl https://sh.rustup.rs -sSf \| sh`) or use a environment where `cargo` is available. Load `module load python/3.11.3` before building (PyO3 needs 3.7+). Or run `bash scripts/build_rust_libs.sh`. |
+| `libabstract_subexpr.so` / `libformal_verifier.so` not found | Run `bash scripts/build_rust_libs.sh` (requires `cargo` and Python 3.11+). |
+| `libz3.so.4.16` not found | Upgrade z3-solver: `pip install z3-solver==4.16.0.0`. The C++ build links against the z3 version present at install time. |
 | Long build time | First build compiles Rust crates, Z3 (if used by CMake path), and all CUDA code; use `-j` for parallel make. |
 
 ---

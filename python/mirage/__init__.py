@@ -1,12 +1,33 @@
 import os
+import sys
 import ctypes
-import z3
 
 def preload_so(lib_path, name_hint):
     try:
         ctypes.CDLL(lib_path)
     except OSError as e:
         raise ImportError(f"Could not preload {name_hint} ({lib_path}): {e}")
+
+# Preload libz3.so so the loader can find libz3.so.4.16 before "import z3" (avoids
+# "libz3.so.4.16: cannot open shared object file" when z3's lib dir is not on LD_LIBRARY_PATH).
+def _find_z3_libdir():
+    for p in sys.path:
+        if not p:
+            continue
+        lib_dir = os.path.join(p, "z3", "lib")
+        so_path = os.path.join(lib_dir, "libz3.so")
+        if os.path.isfile(so_path):
+            return so_path
+        so_path_416 = os.path.join(lib_dir, "libz3.so.4.16")
+        if os.path.isfile(so_path_416):
+            return so_path_416
+    return None
+
+_z3_so_path = _find_z3_libdir()
+if _z3_so_path is not None:
+    preload_so(_z3_so_path, "libz3.so")
+
+import z3
 
 _z3_libdir = os.path.join(os.path.dirname(z3.__file__), "lib")
 _z3_so_path = os.path.join(_z3_libdir, "libz3.so")
